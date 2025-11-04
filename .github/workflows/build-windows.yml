@@ -1,0 +1,38 @@
+name: Build rmate.exe for Windows
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 (MinGW-w64 Compiler)
+        # 使用 action 安装 MSYS2/MinGW 环境
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          path-type: inherit
+          update: true
+          # 安装 GCC 编译器和必要的工具
+          install: >
+            mingw-w64-x86_64-gcc 
+
+      - name: Compile rmate.c
+        shell: bash
+        # 在 MinGW 环境中执行编译命令
+        run: |
+          # 编译 rmate.c，输出到 rmate.exe，并链接 Winsock 库
+          gcc rmate.c -o rmate.exe -lws2_32
+
+      - name: Archive and Upload rmate.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: rmate-windows
+          path: rmate.exe
